@@ -1,0 +1,101 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Опыт Резерфорда";
+}
+
+<main class="lab-shell" aria-labelledby="lab-title">
+    <header class="lab-header">
+        <div>
+            <p class="eyebrow">Виртуальная лаборатория · Физика атомного ядра</p>
+            <h1 id="lab-title">Опыт Резерфорда</h1>
+            <p class="subtitle">Исследование рассеяния α-частиц на тонкой металлической фольге</p>
+        </div>
+        <div class="header-badge"><span class="live-dot"></span><span id="statusText">Готов к запуску</span></div>
+    </header>
+
+    <section class="theory-section" aria-labelledby="theory-title">
+        <div class="theory-intro">
+            <div>
+                <p class="eyebrow">Теория · Модель рассеяния</p>
+                <h2 id="theory-title">Теоретические основы</h2>
+            </div>
+            <p>Опыт Резерфорда показывает, как по траекториям α-частиц исследовать внутреннее строение атома и существование компактного положительно заряженного ядра.</p>
+        </div>
+
+        <div class="theory-overview">
+            <article class="theory-card theory-purpose">
+                <div class="theory-card-icon">◎</div>
+                <div><h3>Цель эксперимента</h3><p>Исследовать рассеяние α-частиц при прохождении через тонкую металлическую фольгу и изучить зависимость углов рассеяния от заряда ядра атома и энергии α-частиц.</p></div>
+            </article>
+            <article class="theory-card">
+                <div class="theory-card-icon accent-gold">↗</div>
+                <div><h3>Суть опыта Резерфорда</h3><p>Поток α-частиц направляется на тонкую фольгу. Большинство частиц проходит почти прямо, часть отклоняется на небольшие углы, немногие — значительно, а редкие частицы могут рассеиваться почти назад.</p><p class="theory-conclusion">Такое распределение показало, что положительный заряд и почти вся масса атома сосредоточены в компактном ядре.</p></div>
+            </article>
+        </div>
+
+        <div class="theory-heading"><p class="eyebrow">Физика процесса</p><h3>Законы и формулы</h3></div>
+        <div class="formula-grid">
+            <article class="formula-card"><div class="formula-top"><span class="formula-number">01</span><h3>Закон Кулона</h3></div><div class="formula">F = <span class="fraction"><span>1</span><span>4πε<sub>0</sub></span></span> · <span>2Ze<sup>2</sup></span> / r<sup>2</sup></div><details><summary>Расшифровка и смысл</summary><p><strong>F</strong> — сила отталкивания, <strong>Z</strong> — зарядовое число ядра, <strong>e</strong> — элементарный заряд, <strong>r</strong> — расстояние до ядра, <strong>ε<sub>0</sub></strong> — электрическая постоянная. Сила растет с зарядом ядра и быстро уменьшается как 1/r<sup>2</sup>.</p></details></article>
+            <article class="formula-card"><div class="formula-top"><span class="formula-number">02</span><h3>Второй закон Ньютона</h3></div><div class="formula">a = F / m<sub>α</sub></div><details><summary>Как меняется траектория</summary><p><strong>a</strong> — ускорение α-частицы, <strong>m<sub>α</sub></strong> — ее масса. Кулоновская сила создает ускорение, которое изменяет скорость и направление движения частицы.</p></details></article>
+            <article class="formula-card"><div class="formula-top"><span class="formula-number">03</span><h3>Кинетическая энергия</h3></div><div class="formula">E = m<sub>α</sub>v<sup>2</sup> / 2</div><details><summary>Связь с начальной скоростью</summary><p>Из заданной энергии начальная скорость определяется как <strong>v = √(2E / m<sub>α</sub>)</strong>. При большей энергии частица быстрее проходит область взаимодействия и отклоняется слабее.</p></details></article>
+            <article class="formula-card"><div class="formula-top"><span class="formula-number">04</span><h3>Перевод энергии</h3></div><div class="formula compact-formula">1 МэВ = 1,602 · 10<sup>−13</sup> Дж</div><details><summary>Зачем нужны единицы СИ</summary><p>Перевод МэВ в джоули позволяет согласовать энергию частицы с массой, зарядом и электрической постоянной в расчетах классической механики.</p></details></article>
+            <article class="formula-card"><div class="formula-top"><span class="formula-number">05</span><h3>Угол рассеяния</h3></div><div class="formula theta-formula">θ = arccos <span>(<span class="vector">v</span><sub>0</sub> · <span class="vector">v</span><sub>1</sub>) / (|<span class="vector">v</span><sub>0</sub>| · |<span class="vector">v</span><sub>1</sub>|)</span></div><details><summary>Как измеряется угол</summary><p>Угол <strong>θ</strong> определяется между начальным и конечным направлениями движения: сравниваются векторы скорости до и после прохождения фольги.</p></details></article>
+            <article class="formula-card formula-card-wide"><div class="formula-top"><span class="formula-number">06</span><h3>Формула Резерфорда</h3></div><div class="formula rutherford-formula">dσ / dΩ = <span class="fraction"><span>Z<sub>1</sub>Ze<sup>2</sup></span><span>16πε<sub>0</sub>E</span></span><sup>2</sup> · <span>1</span> / sin<sup>4</sup>(θ / 2)</div><details><summary>Физический смысл</summary><p><strong>Z<sub>1</sub> = 2</strong> — зарядовое число α-частицы, <strong>Z</strong> — зарядовое число ядра мишени, <strong>E</strong> — кинетическая энергия. Формула описывает зависимость вероятности рассеяния от угла: большие углы встречаются значительно реже.</p><p class="theory-note">В этой лаборатории формула используется для теоретического объяснения и сравнения результатов, но не формирует траектории искусственно.</p></details></article>
+        </div>
+
+        <div class="theory-model-grid">
+            <article class="theory-card model-card">
+                <div class="theory-heading inline-heading"><div><p class="eyebrow">Алгоритм расчета</p><h3>Принцип работы математической модели</h3></div><span class="model-mark">∑</span></div>
+                <p class="model-lead">Используется упрощенная классическая модель кулоновского взаимодействия неподвижных ядер и α-частиц.</p>
+                <ol class="model-steps"><li>Пользователь выбирает материал фольги, количество частиц и энергию.</li><li>Программа определяет зарядовое число ядра выбранного материала.</li><li>По кинетической энергии рассчитывается начальная скорость α-частицы.</li><li>Для каждого шага вычисляется кулоновская сила от близлежащих ядер.</li><li>По второму закону Ньютона определяется ускорение.</li><li>Численно рассчитываются новые координаты и скорость частицы.</li><li>После прохождения фольги определяется угол рассеяния.</li><li>По рассчитанным углам строятся статистика и гистограмма.</li></ol>
+            </article>
+            <article class="theory-card materials-card"><div class="theory-heading inline-heading"><div><p class="eyebrow">Сравнение мишеней</p><h3>Материалы фольги</h3></div><span class="model-mark">Z</span></div><table class="materials-table"><thead><tr><th>Материал</th><th>Обозначение</th><th>Зарядовое число</th></tr></thead><tbody><tr><td>Золото</td><td>Au</td><td><strong>79</strong></td></tr><tr><td>Медь</td><td>Cu</td><td><strong>29</strong></td></tr><tr><td>Алюминий</td><td>Al</td><td><strong>13</strong></td></tr></tbody></table><p>При одинаковой энергии большее <strong>Z</strong> означает более сильное кулоновское отталкивание и, следовательно, более интенсивное рассеяние.</p></article>
+        </div>
+
+        <details class="limitations-card"><summary><span class="info-icon">i</span><span><strong>Ограничения модели</strong><small>Что не учитывается в виртуальном опыте</small></span></summary><div class="limitations-content"><p>Модель является учебным приближением и не выдает результаты за точные экспериментальные данные. Она не учитывает полностью:</p><ul><li>электронные оболочки атомов;</li><li>квантовые эффекты;</li><li>экранирование ядерного заряда;</li><li>все особенности взаимодействия частиц с реальным веществом.</li></ul></div></details>
+    </section>
+
+    <section class="lab-grid">
+        <div class="visual-column">
+            <section class="experiment-card">
+                <div class="scene-heading"><span>Схема эксперимента</span><span class="scene-hint">α-частицы движутся слева направо</span></div>
+                <canvas id="experimentCanvas" aria-label="Анимация опыта Резерфорда"></canvas>
+                <div class="legend">
+                    <span><i class="legend-dot particle"></i> α-частица</span>
+                    <span><i class="legend-dot nucleus"></i> ядро атома</span>
+                    <span><i class="legend-line"></i> траектория</span>
+                </div>
+            </section>
+
+            <section class="results-card">
+                <div class="section-title-row"><div><p class="eyebrow">Наблюдения</p><h2>Результаты измерений</h2></div><button id="exportCsv" class="ghost-button" type="button" disabled>↓ Экспорт CSV</button></div>
+                <div class="stats-row">
+                    <div class="stat"><span>Обработано частиц</span><strong id="countValue">0</strong></div>
+                    <div class="stat"><span>Прямой проход</span><strong id="straightValue">0 <small>%</small></strong></div>
+                    <div class="stat"><span>Рассеяние &gt; 10°</span><strong id="scatteredValue">0 <small>%</small></strong></div>
+                    <div class="stat"><span>Средний угол</span><strong id="angleValue">0°</strong></div>
+                    <div class="stat"><span>Максимальный угол</span><strong id="maxAngleValue">0°</strong></div>
+                </div>
+                <div class="table-wrap"><table><thead><tr><th>№</th><th>Материал</th><th>Частиц</th><th>Прямые</th><th>Рассеянные</th><th>Средний угол</th><th>Максимальный угол</th></tr></thead><tbody id="resultsBody"><tr class="empty-row"><td colspan="7">Запустите эксперимент, чтобы добавить результат</td></tr></tbody></table></div>
+            </section>
+        </div>
+
+        <aside class="control-column">
+            <section class="control-card">
+                <div class="section-title-row"><div><p class="eyebrow">Настройки</p><h2>Параметры опыта</h2></div><span class="gear">⚙</span></div>
+                <label class="field-label" for="material">Материал фольги</label>
+                <select id="material" class="select-control"><option value="gold">Золото (Au), Z = 79</option><option value="silver">Серебро (Ag), Z = 47</option><option value="copper">Медь (Cu), Z = 29</option><option value="aluminium">Алюминий (Al), Z = 13</option></select>
+                <div class="material-note" id="materialNote">Тяжёлое ядро — заметное рассеяние</div>
+                <div class="range-row"><label class="field-label" for="particleCount">Количество частиц</label><output id="particleCountOutput">250</output></div><input id="particleCount" type="range" min="50" max="1000" step="50" value="250">
+                <div class="range-row"><label class="field-label" for="energy">Энергия α-частиц</label><output id="energyOutput">5,0 МэВ</output></div><input id="energy" type="range" min="2" max="10" step="0.5" value="5">
+                <div class="range-row"><label class="field-label" for="speed">Скорость анимации</label><output id="speedOutput">1×</output></div><input id="speed" type="range" min="0.5" max="3" step="0.5" value="1">
+                <div class="button-row"><button id="startButton" class="primary-button" type="button">▶ <span>Запустить</span></button><button id="pauseButton" class="secondary-button" type="button" disabled>Ⅱ <span>Пауза</span></button><button id="resetButton" class="icon-button" type="button" title="Повторить эксперимент" aria-label="Повторить эксперимент">↻</button></div>
+                <div class="progress-block"><div class="range-row"><span>Прогресс эксперимента</span><strong id="progressText">0%</strong></div><div class="progress-track"><div id="progressBar"></div></div></div>
+            </section>
+
+            <section class="chart-card"><div class="section-title-row"><div><p class="eyebrow">Распределение</p><h2>Гистограмма углов</h2></div><span class="unit-label">N(θ)</span></div><div class="chart-stage"><span class="chart-y-title">Количество</span><canvas id="histogramCanvas" aria-label="Гистограмма распределения углов"></canvas></div><div class="chart-axis"><span>0°</span><span>30°</span><span>60°</span><span>90°</span><span>120°</span><span>150°</span><span>180°</span></div></section>
+            <section class="info-card"><span class="info-icon">i</span><p><strong>О модели</strong><br>Вероятность рассеяния рассчитывается по формуле Резерфорда и зависит от заряда ядра, энергии частицы и угла отклонения.</p></section>
+        </aside>
+    </section>
+</main>
