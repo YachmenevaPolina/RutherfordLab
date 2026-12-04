@@ -18,9 +18,9 @@
         context.setTransform(ratio, 0, 0, ratio, 0, 0); return { w: box.width, h: box.height };
     }
     function randomUnit() { state.randomState = (1664525 * state.randomState + 1013904223) >>> 0; return state.randomState / 4294967296; }
-    function geometry() { const box = canvas.getBoundingClientRect(); return { w: box.width, h: box.height, source: box.width * .1, foil: box.width * .52, screen: box.width * .72, cy: box.height * .51 }; }
+    function geometry() { const box = canvas.getBoundingClientRect(); return { w: box.width, h: box.height, source: box.width * .1, foil: box.width * .52, screen: box.width * .69, cy: box.height * .51 }; }
     function drawScene() {
-        const { w, h } = sizeCanvas(canvas, ctx), g = { w, h, source: w * .1, foil: w * .52, screen: w * .72, cy: h * .51 };
+        const { w, h } = sizeCanvas(canvas, ctx), g = { w, h, source: w * .1, foil: w * .52, screen: w * .69, cy: h * .51 };
         ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#050914'; ctx.fillRect(0, 0, w, h);
         stars.forEach(s => { ctx.globalAlpha = s.a; ctx.fillStyle = '#d7e7ff'; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill(); }); ctx.globalAlpha = 1;
         ctx.strokeStyle = '#243b66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.screen - 24, g.cy, h * .62, -Math.PI * .55, Math.PI * .55); ctx.stroke();
@@ -47,7 +47,20 @@
     function averageAngle() { return state.angles.length ? state.angles.reduce((a, b) => a + b, 0) / state.angles.length : 0; }
     function maxAngle() { return state.angles.length ? Math.max(...state.angles) : 0; }
     function updateStats() { const count = state.completed, direct = count ? Math.round((count - state.hits) / count * 100) : 0, scattered = count ? Math.round(state.hits / count * 100) : 0; $('countValue').textContent = count; $('straightValue').innerHTML = `${direct} <small>%</small>`; $('scatteredValue').innerHTML = `${scattered} <small>%</small>`; $('angleValue').textContent = `${averageAngle().toFixed(1)}°`; $('maxAngleValue').textContent = `${maxAngle().toFixed(1)}°`; const total = Number($('particleCount').value); $('progressText').textContent = `${Math.round(count / total * 100)}%`; $('progressBar').style.width = `${Math.min(100, count / total * 100)}%`; }
+    function registerParticle(p) {
+        if (p.registered) return;
+        const finalAngle = Math.min(180, Math.abs(Math.atan2(p.vy, p.vx) * 180 / Math.PI));
+        p.angle = finalAngle * Math.PI / 180;
+        state.completed++;
+        state.angles.push(finalAngle);
+        if (finalAngle > 10) state.hits++;
+        p.registered = true;
+    }
     function advance(p, g, dt) {
+        if (p.phase === 'fading') {
+            p.fade -= dt * 7;
+            return p.fade > 0;
+        }
         const energy = Number($('energy').value), material = materials[$('material').value];
         const step = dt * 60, travelStep = step * 2.7, interactionRange = 105;
         const substeps = 3, substep = travelStep / substeps;
@@ -71,15 +84,27 @@
                 p.vy *= conservedSpeed / velocity;
                 p.angle = Math.atan2(p.vy, p.vx);
             }
-            p.x += p.vx * substep;
+            const nextX = p.x + p.vx * substep;
+            if (p.vx > 0 && nextX >= g.screen) {
+                const travelFraction = (g.screen - p.x) / Math.max(nextX - p.x, 0.0001);
+                p.x = g.screen;
+                p.y += p.vy * substep * Math.max(0, Math.min(1, travelFraction));
+                registerParticle(p);
+                p.phase = 'fading';
+                p.fade = 1;
+                p.vx = 0;
+                p.vy = 0;
+                break;
+            }
+            p.x = nextX;
             p.y += p.vy * substep;
             if (p.phase === 'flight' && p.x >= p.target) {
                 p.phase = 'scattered';
             }
         }
-        if (p.x > g.screen + 30 || p.x < g.source - 30 || p.y < -30 || p.y > g.h + 30) { const finalAngle = Math.min(180, Math.abs(Math.atan2(p.vy, p.vx) * 180 / Math.PI)); p.angle = finalAngle * Math.PI / 180; state.completed++; state.angles.push(finalAngle); if (finalAngle > 10) state.hits++; return false; } return true;
+        if (p.x < g.source - 30 || p.y < -30 || p.y > g.h + 30) { registerParticle(p); return false; } return true;
     }
-    function drawParticles() { state.particles.forEach(p => { if (p.trail.length > 1) { ctx.strokeStyle = p.color + '55'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.trail[0].x, p.trail[0].y); p.trail.slice(1).forEach(t => ctx.lineTo(t.x, t.y)); ctx.stroke(); } ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }); }
+    function drawParticles() { state.particles.forEach(p => { ctx.globalAlpha = p.fade ?? 1; if (p.trail.length > 1) { ctx.strokeStyle = p.color + '55'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.trail[0].x, p.trail[0].y); p.trail.slice(1).forEach(t => ctx.lineTo(t.x, t.y)); ctx.stroke(); } ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }); ctx.globalAlpha = 1; }
     function frame(time) { state.raf = 0; const g = drawScene(); const speed = Number($('speed').value), elapsed = Math.min(34, time - state.lastTime) / 1000; state.lastTime = time; if (state.running) { const total = Number($('particleCount').value), fixedDt = 1 / 60; state.physicsAccumulator += elapsed * speed; let ticks = 0; while (state.physicsAccumulator >= fixedDt && ticks < 12 && state.running) { while (state.particles.length < Math.min(18, total - state.completed)) state.particles.push(newParticle(g)); state.particles = state.particles.filter(p => advance(p, g, fixedDt)); state.physicsAccumulator -= fixedDt; ticks++; if (state.completed >= total && state.particles.length === 0) { finish(); return; } } drawParticles(); updateStats(); drawHistogram(); state.raf = requestAnimationFrame(frame); } else { drawParticles(); } }
     function drawHistogram() { const { w, h } = sizeCanvas(chart, chartCtx), bins = Array(18).fill(0); state.angles.forEach(a => bins[Math.min(17, Math.floor(Math.max(0, a) / 10))]++); const max = Math.max(1, ...bins); chartCtx.clearRect(0, 0, w, h); chartCtx.strokeStyle = '#203250'; chartCtx.lineWidth = 1; for (let y = 1; y < 4; y++) { chartCtx.beginPath(); chartCtx.moveTo(0, h - y * h / 4); chartCtx.lineTo(w, h - y * h / 4); chartCtx.stroke(); } const gap = 2, bar = w / bins.length - gap; bins.forEach((v, i) => { const bh = v / max * (h - 12); const gradient = chartCtx.createLinearGradient(0, h - bh, 0, h); gradient.addColorStop(0, '#6d9cff'); gradient.addColorStop(1, '#44d7b1'); chartCtx.fillStyle = gradient; chartCtx.fillRect(i * (w / bins.length) + gap / 2, h - bh, bar, bh); }); }
     function renderRows() { $('resultsBody').innerHTML = state.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.material}</td><td>${r.count}</td><td>${r.direct}</td><td>${r.scattered}</td><td>${r.angle.toFixed(1)}°</td><td>${r.maxAngle.toFixed(1)}°</td></tr>`).join(''); }
