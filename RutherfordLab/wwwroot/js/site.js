@@ -9,7 +9,11 @@
         copper: { name: 'Медь', z: 29, note: 'Более лёгкое ядро — слабое рассеяние' },
         aluminium: { name: 'Алюминий', z: 13, note: 'Лёгкое ядро — почти прямой поток' }
     };
-    const state = { particles: [], angles: [], completed: 0, hits: 0, raf: 0, running: false, paused: false, startTime: 0, lastTime: 0, physicsAccumulator: 0, randomState: 0x4d595df4, rows: [] };
+    const state = { particles: [], angles: [], completed: 0, hits: 0, raf: 0, running: false, paused: false, startTime: 0, lastTime: 0, physicsAccumulator: 0, randomState: 0x4d595df4, rows: [], canvasSize: { w: 0, h: 0 } };
+
+    const registrationScreenRatio = .62;
+
+    function setCanvasSize(w, h) { state.canvasSize = { w, h }; }
     const stars = Array.from({ length: 95 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + .25, a: Math.random() * .65 + .2 }));
 
     function sizeCanvas(element, context) {
@@ -18,18 +22,20 @@
         context.setTransform(ratio, 0, 0, ratio, 0, 0); return { w: box.width, h: box.height };
     }
     function randomUnit() { state.randomState = (1664525 * state.randomState + 1013904223) >>> 0; return state.randomState / 4294967296; }
-    function geometry() { const box = canvas.getBoundingClientRect(); return { w: box.width, h: box.height, source: box.width * .1, foil: box.width * .52, screen: box.width * .69, cy: box.height * .51 }; }
+    function geometry() { const box = canvas.getBoundingClientRect(); return { w: box.width, h: box.height, source: box.width * .1, foil: box.width * .52, screen: box.width * registrationScreenRatio, cy: box.height * .51 }; }
     function drawScene() {
-        const { w, h } = sizeCanvas(canvas, ctx), g = { w, h, source: w * .1, foil: w * .52, screen: w * .69, cy: h * .51 };
+        const { w, h } = sizeCanvas(canvas, ctx), g = { w, h, source: w * .1, foil: w * .52, screen: w * registrationScreenRatio, cy: h * .51 };
+        g.screenRadius = Math.max(30, Math.min(h * .45, w - g.screen - 12));
+        setCanvasSize(w, h);
         ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#050914'; ctx.fillRect(0, 0, w, h);
         stars.forEach(s => { ctx.globalAlpha = s.a; ctx.fillStyle = '#d7e7ff'; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill(); }); ctx.globalAlpha = 1;
         ctx.strokeStyle = '#243b66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.screen - 24, g.cy, h * .62, -Math.PI * .55, Math.PI * .55); ctx.stroke();
-        ctx.strokeStyle = '#527cb6'; ctx.lineWidth = 1; ctx.setLineDash([4, 7]); ctx.beginPath(); ctx.moveTo(g.source, g.cy); ctx.lineTo(g.screen, g.cy); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#527cb6'; ctx.lineWidth = 1; ctx.setLineDash([4, 7]); ctx.beginPath(); ctx.moveTo(g.source, g.cy); ctx.lineTo(g.screen + g.screenRadius, g.cy); ctx.stroke(); ctx.setLineDash([]);
         const foilGradient = ctx.createLinearGradient(g.foil - 12, 0, g.foil + 12, 0); foilGradient.addColorStop(0, '#344d72'); foilGradient.addColorStop(.5, '#a7c8f033'); foilGradient.addColorStop(1, '#1d3456'); ctx.fillStyle = foilGradient; ctx.strokeStyle = '#6e89b2'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(g.foil - 10, h * .22); ctx.lineTo(g.foil + 16, h * .27); ctx.lineTo(g.foil + 16, h * .78); ctx.lineTo(g.foil - 10, h * .73); ctx.closePath(); ctx.fill(); ctx.stroke();
         g.nuclei = []; for (let row = 0; row < 5; row++) for (let col = 0; col < 2; col++) g.nuclei.push({ x: g.foil - 2 + col * 15 + (row % 2 ? 5 : 0), y: h * .3 + row * h * .1 });
         ctx.fillStyle = '#ffc967'; g.nuclei.forEach(nucleus => { ctx.beginPath(); ctx.shadowBlur = 10; ctx.shadowColor = '#ffc457'; ctx.arc(nucleus.x, nucleus.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; });
-        ctx.strokeStyle = '#4d79b5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.screen, g.cy, h * .45, -Math.PI * .5, Math.PI * .5); ctx.stroke();
-        ctx.fillStyle = '#b8cbed'; ctx.font = '12px system-ui'; ctx.fillText('Источник α-частиц', 18, 28); ctx.fillText('Тонкая фольга', g.foil - 32, 28); ctx.fillText('Экран регистрации', Math.min(g.screen - 74, w - 112), 28);
+        ctx.strokeStyle = '#4d79b5'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(g.screen, g.cy, g.screenRadius, -Math.PI * .5, Math.PI * .5); ctx.stroke();
+        ctx.fillStyle = '#b8cbed'; ctx.font = '12px system-ui'; ctx.fillText('Источник α-частиц', 18, 28); ctx.fillText('Тонкая фольга', g.foil - 32, 28); ctx.fillText('Экран регистрации', Math.min(w * .69 - 74, w - 112), 28);
         return g;
     }
     function newParticle(g) {
@@ -47,6 +53,24 @@
     function averageAngle() { return state.angles.length ? state.angles.reduce((a, b) => a + b, 0) / state.angles.length : 0; }
     function maxAngle() { return state.angles.length ? Math.max(...state.angles) : 0; }
     function updateStats() { const count = state.completed, direct = count ? Math.round((count - state.hits) / count * 100) : 0, scattered = count ? Math.round(state.hits / count * 100) : 0; $('countValue').textContent = count; $('straightValue').innerHTML = `${direct} <small>%</small>`; $('scatteredValue').innerHTML = `${scattered} <small>%</small>`; $('angleValue').textContent = `${averageAngle().toFixed(1)}°`; $('maxAngleValue').textContent = `${maxAngle().toFixed(1)}°`; const total = Number($('particleCount').value); $('progressText').textContent = `${Math.round(count / total * 100)}%`; $('progressBar').style.width = `${Math.min(100, count / total * 100)}%`; }
+    function registrationIntersection(p, nextX, nextY, g) {
+        const cx = g.screen, cy = g.cy, dx = nextX - p.x, dy = nextY - p.y;
+        const fx = p.x - cx, fy = p.y - cy, radius = g.screenRadius;
+        const a = dx * dx + dy * dy;
+        if (a === 0) return null;
+        const b = 2 * (fx * dx + fy * dy);
+        const c = fx * fx + fy * fy - radius * radius;
+        const discriminant = b * b - 4 * a * c;
+        if (discriminant < 0) return null;
+        const sqrt = Math.sqrt(discriminant);
+        const roots = [(-b - sqrt) / (2 * a), (-b + sqrt) / (2 * a)].sort((a, b) => a - b);
+        for (const t of roots) {
+            if (t < 0 || t > 1) continue;
+            const x = p.x + dx * t, y = p.y + dy * t;
+            if (x >= cx - 0.5) return { x, y };
+        }
+        return null;
+    }
     function registerParticle(p) {
         if (p.registered) return;
         const finalAngle = Math.min(180, Math.abs(Math.atan2(p.vy, p.vx) * 180 / Math.PI));
@@ -85,24 +109,24 @@
                 p.angle = Math.atan2(p.vy, p.vx);
             }
             const nextX = p.x + p.vx * substep;
-            if (p.vx > 0 && nextX >= g.screen) {
-                const travelFraction = (g.screen - p.x) / Math.max(nextX - p.x, 0.0001);
-                p.x = g.screen;
-                p.y += p.vy * substep * Math.max(0, Math.min(1, travelFraction));
-                registerParticle(p);
-                p.phase = 'fading';
-                p.fade = 1;
-                p.vx = 0;
-                p.vy = 0;
-                break;
+            const nextY = p.y + p.vy * substep;
+            if (p.vx > 0) {
+                const contact = registrationIntersection(p, nextX, nextY, g);
+                if (contact) {
+                    p.x = contact.x;
+                    p.y = contact.y;
+                    p.trail.push({ x: p.x, y: p.y });
+                    registerParticle(p);
+                    return false;
+                }
             }
             p.x = nextX;
-            p.y += p.vy * substep;
+            p.y = nextY;
             if (p.phase === 'flight' && p.x >= p.target) {
                 p.phase = 'scattered';
             }
         }
-        if (p.x < g.source - 30 || p.y < -30 || p.y > g.h + 30) { registerParticle(p); return false; } return true;
+        if (p.x < g.source - 30) { registerParticle(p); return false; } return true;
     }
     function drawParticles() { state.particles.forEach(p => { ctx.globalAlpha = p.fade ?? 1; if (p.trail.length > 1) { ctx.strokeStyle = p.color + '55'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.trail[0].x, p.trail[0].y); p.trail.slice(1).forEach(t => ctx.lineTo(t.x, t.y)); ctx.stroke(); } ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; }); ctx.globalAlpha = 1; }
     function frame(time) { state.raf = 0; const g = drawScene(); const speed = Number($('speed').value), elapsed = Math.min(34, time - state.lastTime) / 1000; state.lastTime = time; if (state.running) { const total = Number($('particleCount').value), fixedDt = 1 / 60; state.physicsAccumulator += elapsed * speed; let ticks = 0; while (state.physicsAccumulator >= fixedDt && ticks < 12 && state.running) { while (state.particles.length < Math.min(18, total - state.completed)) state.particles.push(newParticle(g)); state.particles = state.particles.filter(p => advance(p, g, fixedDt)); state.physicsAccumulator -= fixedDt; ticks++; if (state.completed >= total && state.particles.length === 0) { finish(); return; } } drawParticles(); updateStats(); drawHistogram(); state.raf = requestAnimationFrame(frame); } else { drawParticles(); } }
@@ -112,5 +136,17 @@
     $('startButton').addEventListener('click', launch); $('pauseButton').addEventListener('click', pause); $('resetButton').addEventListener('click', reset); $('exportCsv').addEventListener('click', exportCsv);
     $('material').addEventListener('change', () => { $('materialNote').textContent = materials[$('material').value].note; reset(); });
     $('particleCount').addEventListener('input', e => $('particleCountOutput').textContent = e.target.value); $('energy').addEventListener('input', e => $('energyOutput').textContent = `${Number(e.target.value).toFixed(1).replace('.', ',')} МэВ`); $('speed').addEventListener('input', e => $('speedOutput').textContent = `${e.target.value}×`);
-    window.addEventListener('resize', () => { drawScene(); drawHistogram(); }); drawScene(); drawHistogram();
+    window.addEventListener('resize', () => {
+        const previous = { ...state.canvasSize };
+        drawScene();
+        const current = state.canvasSize;
+        if (previous.w > 0 && previous.h > 0 && (previous.w !== current.w || previous.h !== current.h)) {
+            const rx = current.w / previous.w, ry = current.h / previous.h;
+            state.particles.forEach(p => {
+                p.x *= rx; p.y *= ry; p.target *= rx;
+                p.trail.forEach(point => { point.x *= rx; point.y *= ry; });
+            });
+        }
+        drawHistogram();
+    }); drawScene(); drawHistogram();
 })();
